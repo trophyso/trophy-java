@@ -39,6 +39,7 @@ import okhttp3.RequestBody;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
 import org.jetbrains.annotations.NotNull;
+import so.trophy.resources.users.requests.CompleteObjectiveRequest;
 import so.trophy.resources.users.requests.CreateGoalRequest;
 import so.trophy.resources.users.requests.UpdateGoalRequest;
 import so.trophy.resources.users.requests.UpdateUserPreferencesRequest;
@@ -57,6 +58,7 @@ import so.trophy.types.ErrorBody;
 import so.trophy.types.GetUserPointsResponse;
 import so.trophy.types.GoalResponse;
 import so.trophy.types.MetricResponse;
+import so.trophy.types.ObjectiveCompletionResponse;
 import so.trophy.types.PointsBoost;
 import so.trophy.types.StreakResponse;
 import so.trophy.types.UpdatedUser;
@@ -1502,53 +1504,60 @@ public class AsyncRawUsersClient {
                                   }
 
                                   /**
-                                   * Get a user's streak data.
+                                   * Mark an API activation objective as completed for a user.
                                    */
-                                  public CompletableFuture<TrophyApiHttpResponse<StreakResponse>> streak(
-                                      String id) {
-                                    return streak(id,UsersStreakRequest.builder().build());
+                                  public CompletableFuture<TrophyApiHttpResponse<ObjectiveCompletionResponse>> completeObjective(
+                                      String id, String key) {
+                                    return completeObjective(id,key,CompleteObjectiveRequest.builder().build());
                                   }
 
                                   /**
-                                   * Get a user's streak data.
+                                   * Mark an API activation objective as completed for a user.
                                    */
-                                  public CompletableFuture<TrophyApiHttpResponse<StreakResponse>> streak(
-                                      String id, RequestOptions requestOptions) {
-                                    return streak(id,UsersStreakRequest.builder().build(),requestOptions);
+                                  public CompletableFuture<TrophyApiHttpResponse<ObjectiveCompletionResponse>> completeObjective(
+                                      String id, String key, RequestOptions requestOptions) {
+                                    return completeObjective(id,key,CompleteObjectiveRequest.builder().build(),requestOptions);
                                   }
 
                                   /**
-                                   * Get a user's streak data.
+                                   * Mark an API activation objective as completed for a user.
                                    */
-                                  public CompletableFuture<TrophyApiHttpResponse<StreakResponse>> streak(
-                                      String id, UsersStreakRequest request) {
-                                    return streak(id,request,null);
+                                  public CompletableFuture<TrophyApiHttpResponse<ObjectiveCompletionResponse>> completeObjective(
+                                      String id, String key, CompleteObjectiveRequest request) {
+                                    return completeObjective(id,key,request,null);
                                   }
 
                                   /**
-                                   * Get a user's streak data.
+                                   * Mark an API activation objective as completed for a user.
                                    */
-                                  public CompletableFuture<TrophyApiHttpResponse<StreakResponse>> streak(
-                                      String id, UsersStreakRequest request,
+                                  public CompletableFuture<TrophyApiHttpResponse<ObjectiveCompletionResponse>> completeObjective(
+                                      String id, String key, CompleteObjectiveRequest request,
                                       RequestOptions requestOptions) {
                                     HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getApiURL()).newBuilder()
 
                                       .addPathSegments("users")
                                       .addPathSegment(id)
-                                      .addPathSegments("streak");if (request.getHistoryPeriods().isPresent()) {
-                                        QueryStringMapper.addQueryParameter(httpUrl, "historyPeriods", request.getHistoryPeriods().get(), false);
-                                      }
-                                      if (requestOptions != null) {
+                                      .addPathSegments("objectives")
+                                      .addPathSegment(key)
+                                      .addPathSegments("complete");if (requestOptions != null) {
                                         requestOptions.getQueryParameters().forEach((_key, _value) -> {
                                           httpUrl.addQueryParameter(_key, _value);
                                         } );
                                       }
-                                      Request.Builder _requestBuilder = new Request.Builder()
+                                      RequestBody body;
+                                      try {
+                                        body = RequestBody.create(ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+                                      }
+                                      catch(JsonProcessingException e) {
+                                        throw new TrophyApiException("Failed to serialize request", e);
+                                      }
+                                      Request okhttpRequest = new Request.Builder()
                                         .url(httpUrl.build())
-                                        .method("GET", null)
+                                        .method("POST", body)
                                         .headers(Headers.of(clientOptions.headers(requestOptions)))
-                                        .addHeader("Accept", "application/json");
-                                      Request okhttpRequest = _requestBuilder.build();
+                                        .addHeader("Content-Type", "application/json")
+                                        .addHeader("Accept", "application/json")
+                                        .build();
                                       OkHttpClient client = clientOptions.httpClient();
                                       if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
                                         client = clientOptions.httpClientWithTimeout(requestOptions);
@@ -1556,21 +1565,19 @@ public class AsyncRawUsersClient {
                                       if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
                                         okhttpRequest = okhttpRequest.newBuilder().tag(RetryInterceptor.MaxRetriesOverride.class, new RetryInterceptor.MaxRetriesOverride(requestOptions.getMaxRetries().get())).build();
                                       }
-                                      CompletableFuture<TrophyApiHttpResponse<StreakResponse>> future = new CompletableFuture<>();
+                                      CompletableFuture<TrophyApiHttpResponse<ObjectiveCompletionResponse>> future = new CompletableFuture<>();
                                       client.newCall(okhttpRequest).enqueue(new Callback() {
                                         @Override
                                         public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                                           try (ResponseBody responseBody = response.body()) {
                                             String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                                             if (response.isSuccessful()) {
-                                              future.complete(new TrophyApiHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, StreakResponse.class), response));
+                                              future.complete(new TrophyApiHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ObjectiveCompletionResponse.class), response));
                                               return;
                                             }
                                             try {
                                               switch (response.code()) {
                                                 case 401:future.completeExceptionally(new UnauthorizedError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
-                                                return;
-                                                case 403:future.completeExceptionally(new ForbiddenError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
                                                 return;
                                                 case 404:future.completeExceptionally(new NotFoundError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
                                                 return;
@@ -1599,42 +1606,41 @@ public class AsyncRawUsersClient {
                                     }
 
                                     /**
-                                     * Get a user's points for a specific points system.
+                                     * Get a user's streak data.
                                      */
-                                    public CompletableFuture<TrophyApiHttpResponse<GetUserPointsResponse>> points(
-                                        String id, String key) {
-                                      return points(id,key,UsersPointsRequest.builder().build());
+                                    public CompletableFuture<TrophyApiHttpResponse<StreakResponse>> streak(
+                                        String id) {
+                                      return streak(id,UsersStreakRequest.builder().build());
                                     }
 
                                     /**
-                                     * Get a user's points for a specific points system.
+                                     * Get a user's streak data.
                                      */
-                                    public CompletableFuture<TrophyApiHttpResponse<GetUserPointsResponse>> points(
-                                        String id, String key, RequestOptions requestOptions) {
-                                      return points(id,key,UsersPointsRequest.builder().build(),requestOptions);
+                                    public CompletableFuture<TrophyApiHttpResponse<StreakResponse>> streak(
+                                        String id, RequestOptions requestOptions) {
+                                      return streak(id,UsersStreakRequest.builder().build(),requestOptions);
                                     }
 
                                     /**
-                                     * Get a user's points for a specific points system.
+                                     * Get a user's streak data.
                                      */
-                                    public CompletableFuture<TrophyApiHttpResponse<GetUserPointsResponse>> points(
-                                        String id, String key, UsersPointsRequest request) {
-                                      return points(id,key,request,null);
+                                    public CompletableFuture<TrophyApiHttpResponse<StreakResponse>> streak(
+                                        String id, UsersStreakRequest request) {
+                                      return streak(id,request,null);
                                     }
 
                                     /**
-                                     * Get a user's points for a specific points system.
+                                     * Get a user's streak data.
                                      */
-                                    public CompletableFuture<TrophyApiHttpResponse<GetUserPointsResponse>> points(
-                                        String id, String key, UsersPointsRequest request,
+                                    public CompletableFuture<TrophyApiHttpResponse<StreakResponse>> streak(
+                                        String id, UsersStreakRequest request,
                                         RequestOptions requestOptions) {
                                       HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getApiURL()).newBuilder()
 
                                         .addPathSegments("users")
                                         .addPathSegment(id)
-                                        .addPathSegments("points")
-                                        .addPathSegment(key);if (request.getAwards().isPresent()) {
-                                          QueryStringMapper.addQueryParameter(httpUrl, "awards", request.getAwards().get(), false);
+                                        .addPathSegments("streak");if (request.getHistoryPeriods().isPresent()) {
+                                          QueryStringMapper.addQueryParameter(httpUrl, "historyPeriods", request.getHistoryPeriods().get(), false);
                                         }
                                         if (requestOptions != null) {
                                           requestOptions.getQueryParameters().forEach((_key, _value) -> {
@@ -1654,14 +1660,14 @@ public class AsyncRawUsersClient {
                                         if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
                                           okhttpRequest = okhttpRequest.newBuilder().tag(RetryInterceptor.MaxRetriesOverride.class, new RetryInterceptor.MaxRetriesOverride(requestOptions.getMaxRetries().get())).build();
                                         }
-                                        CompletableFuture<TrophyApiHttpResponse<GetUserPointsResponse>> future = new CompletableFuture<>();
+                                        CompletableFuture<TrophyApiHttpResponse<StreakResponse>> future = new CompletableFuture<>();
                                         client.newCall(okhttpRequest).enqueue(new Callback() {
                                           @Override
                                           public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                                             try (ResponseBody responseBody = response.body()) {
                                               String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                                               if (response.isSuccessful()) {
-                                                future.complete(new TrophyApiHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, GetUserPointsResponse.class), response));
+                                                future.complete(new TrophyApiHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, StreakResponse.class), response));
                                                 return;
                                               }
                                               try {
@@ -1697,35 +1703,54 @@ public class AsyncRawUsersClient {
                                       }
 
                                       /**
-                                       * Get active points boosts for a user in a specific points system. Returns both global boosts the user is eligible for and user-specific boosts.
+                                       * Get a user's points for a specific points system.
                                        */
-                                      public CompletableFuture<TrophyApiHttpResponse<List<PointsBoost>>> pointsBoosts(
+                                      public CompletableFuture<TrophyApiHttpResponse<GetUserPointsResponse>> points(
                                           String id, String key) {
-                                        return pointsBoosts(id,key,null);
+                                        return points(id,key,UsersPointsRequest.builder().build());
                                       }
 
                                       /**
-                                       * Get active points boosts for a user in a specific points system. Returns both global boosts the user is eligible for and user-specific boosts.
+                                       * Get a user's points for a specific points system.
                                        */
-                                      public CompletableFuture<TrophyApiHttpResponse<List<PointsBoost>>> pointsBoosts(
+                                      public CompletableFuture<TrophyApiHttpResponse<GetUserPointsResponse>> points(
                                           String id, String key, RequestOptions requestOptions) {
+                                        return points(id,key,UsersPointsRequest.builder().build(),requestOptions);
+                                      }
+
+                                      /**
+                                       * Get a user's points for a specific points system.
+                                       */
+                                      public CompletableFuture<TrophyApiHttpResponse<GetUserPointsResponse>> points(
+                                          String id, String key, UsersPointsRequest request) {
+                                        return points(id,key,request,null);
+                                      }
+
+                                      /**
+                                       * Get a user's points for a specific points system.
+                                       */
+                                      public CompletableFuture<TrophyApiHttpResponse<GetUserPointsResponse>> points(
+                                          String id, String key, UsersPointsRequest request,
+                                          RequestOptions requestOptions) {
                                         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getApiURL()).newBuilder()
 
                                           .addPathSegments("users")
                                           .addPathSegment(id)
                                           .addPathSegments("points")
-                                          .addPathSegment(key)
-                                          .addPathSegments("boosts");if (requestOptions != null) {
+                                          .addPathSegment(key);if (request.getAwards().isPresent()) {
+                                            QueryStringMapper.addQueryParameter(httpUrl, "awards", request.getAwards().get(), false);
+                                          }
+                                          if (requestOptions != null) {
                                             requestOptions.getQueryParameters().forEach((_key, _value) -> {
                                               httpUrl.addQueryParameter(_key, _value);
                                             } );
                                           }
-                                          Request okhttpRequest = new Request.Builder()
+                                          Request.Builder _requestBuilder = new Request.Builder()
                                             .url(httpUrl.build())
                                             .method("GET", null)
                                             .headers(Headers.of(clientOptions.headers(requestOptions)))
-                                            .addHeader("Accept", "application/json")
-                                            .build();
+                                            .addHeader("Accept", "application/json");
+                                          Request okhttpRequest = _requestBuilder.build();
                                           OkHttpClient client = clientOptions.httpClient();
                                           if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
                                             client = clientOptions.httpClientWithTimeout(requestOptions);
@@ -1733,14 +1758,14 @@ public class AsyncRawUsersClient {
                                           if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
                                             okhttpRequest = okhttpRequest.newBuilder().tag(RetryInterceptor.MaxRetriesOverride.class, new RetryInterceptor.MaxRetriesOverride(requestOptions.getMaxRetries().get())).build();
                                           }
-                                          CompletableFuture<TrophyApiHttpResponse<List<PointsBoost>>> future = new CompletableFuture<>();
+                                          CompletableFuture<TrophyApiHttpResponse<GetUserPointsResponse>> future = new CompletableFuture<>();
                                           client.newCall(okhttpRequest).enqueue(new Callback() {
                                             @Override
                                             public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                                               try (ResponseBody responseBody = response.body()) {
                                                 String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                                                 if (response.isSuccessful()) {
-                                                  future.complete(new TrophyApiHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, new TypeReference<List<PointsBoost>>() {}), response));
+                                                  future.complete(new TrophyApiHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, GetUserPointsResponse.class), response));
                                                   return;
                                                 }
                                                 try {
@@ -1776,41 +1801,35 @@ public class AsyncRawUsersClient {
                                         }
 
                                         /**
-                                         * Get a summary of points awards over time for a user for a specific points system.
+                                         * Get active points boosts for a user in a specific points system. Returns both global boosts the user is eligible for and user-specific boosts.
                                          */
-                                        public CompletableFuture<TrophyApiHttpResponse<List<UsersPointsEventSummaryResponseItem>>> pointsEventSummary(
-                                            String id, String key,
-                                            UsersPointsEventSummaryRequest request) {
-                                          return pointsEventSummary(id,key,request,null);
+                                        public CompletableFuture<TrophyApiHttpResponse<List<PointsBoost>>> pointsBoosts(
+                                            String id, String key) {
+                                          return pointsBoosts(id,key,null);
                                         }
 
                                         /**
-                                         * Get a summary of points awards over time for a user for a specific points system.
+                                         * Get active points boosts for a user in a specific points system. Returns both global boosts the user is eligible for and user-specific boosts.
                                          */
-                                        public CompletableFuture<TrophyApiHttpResponse<List<UsersPointsEventSummaryResponseItem>>> pointsEventSummary(
-                                            String id, String key,
-                                            UsersPointsEventSummaryRequest request,
-                                            RequestOptions requestOptions) {
+                                        public CompletableFuture<TrophyApiHttpResponse<List<PointsBoost>>> pointsBoosts(
+                                            String id, String key, RequestOptions requestOptions) {
                                           HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getApiURL()).newBuilder()
 
                                             .addPathSegments("users")
                                             .addPathSegment(id)
                                             .addPathSegments("points")
                                             .addPathSegment(key)
-                                            .addPathSegments("event-summary");QueryStringMapper.addQueryParameter(httpUrl, "aggregation", request.getAggregation(), false);
-                                            QueryStringMapper.addQueryParameter(httpUrl, "startDate", request.getStartDate(), false);
-                                            QueryStringMapper.addQueryParameter(httpUrl, "endDate", request.getEndDate(), false);
-                                            if (requestOptions != null) {
+                                            .addPathSegments("boosts");if (requestOptions != null) {
                                               requestOptions.getQueryParameters().forEach((_key, _value) -> {
                                                 httpUrl.addQueryParameter(_key, _value);
                                               } );
                                             }
-                                            Request.Builder _requestBuilder = new Request.Builder()
+                                            Request okhttpRequest = new Request.Builder()
                                               .url(httpUrl.build())
                                               .method("GET", null)
                                               .headers(Headers.of(clientOptions.headers(requestOptions)))
-                                              .addHeader("Accept", "application/json");
-                                            Request okhttpRequest = _requestBuilder.build();
+                                              .addHeader("Accept", "application/json")
+                                              .build();
                                             OkHttpClient client = clientOptions.httpClient();
                                             if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
                                               client = clientOptions.httpClientWithTimeout(requestOptions);
@@ -1818,14 +1837,14 @@ public class AsyncRawUsersClient {
                                             if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
                                               okhttpRequest = okhttpRequest.newBuilder().tag(RetryInterceptor.MaxRetriesOverride.class, new RetryInterceptor.MaxRetriesOverride(requestOptions.getMaxRetries().get())).build();
                                             }
-                                            CompletableFuture<TrophyApiHttpResponse<List<UsersPointsEventSummaryResponseItem>>> future = new CompletableFuture<>();
+                                            CompletableFuture<TrophyApiHttpResponse<List<PointsBoost>>> future = new CompletableFuture<>();
                                             client.newCall(okhttpRequest).enqueue(new Callback() {
                                               @Override
                                               public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                                                 try (ResponseBody responseBody = response.body()) {
                                                   String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                                                   if (response.isSuccessful()) {
-                                                    future.complete(new TrophyApiHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, new TypeReference<List<UsersPointsEventSummaryResponseItem>>() {}), response));
+                                                    future.complete(new TrophyApiHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, new TypeReference<List<PointsBoost>>() {}), response));
                                                     return;
                                                   }
                                                   try {
@@ -1861,49 +1880,30 @@ public class AsyncRawUsersClient {
                                           }
 
                                           /**
-                                           * Get a user's rank, value, and daily ranking history for a specific leaderboard.
+                                           * Get a summary of points awards over time for a user for a specific points system.
                                            */
-                                          public CompletableFuture<TrophyApiHttpResponse<UserLeaderboardResponseWithHistory>> leaderboard(
-                                              String id, String key) {
-                                            return leaderboard(id,key,UsersLeaderboardRequest.builder().build());
+                                          public CompletableFuture<TrophyApiHttpResponse<List<UsersPointsEventSummaryResponseItem>>> pointsEventSummary(
+                                              String id, String key,
+                                              UsersPointsEventSummaryRequest request) {
+                                            return pointsEventSummary(id,key,request,null);
                                           }
 
                                           /**
-                                           * Get a user's rank, value, and daily ranking history for a specific leaderboard.
+                                           * Get a summary of points awards over time for a user for a specific points system.
                                            */
-                                          public CompletableFuture<TrophyApiHttpResponse<UserLeaderboardResponseWithHistory>> leaderboard(
+                                          public CompletableFuture<TrophyApiHttpResponse<List<UsersPointsEventSummaryResponseItem>>> pointsEventSummary(
                                               String id, String key,
-                                              RequestOptions requestOptions) {
-                                            return leaderboard(id,key,UsersLeaderboardRequest.builder().build(),requestOptions);
-                                          }
-
-                                          /**
-                                           * Get a user's rank, value, and daily ranking history for a specific leaderboard.
-                                           */
-                                          public CompletableFuture<TrophyApiHttpResponse<UserLeaderboardResponseWithHistory>> leaderboard(
-                                              String id, String key,
-                                              UsersLeaderboardRequest request) {
-                                            return leaderboard(id,key,request,null);
-                                          }
-
-                                          /**
-                                           * Get a user's rank, value, and daily ranking history for a specific leaderboard.
-                                           */
-                                          public CompletableFuture<TrophyApiHttpResponse<UserLeaderboardResponseWithHistory>> leaderboard(
-                                              String id, String key,
-                                              UsersLeaderboardRequest request,
+                                              UsersPointsEventSummaryRequest request,
                                               RequestOptions requestOptions) {
                                             HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getApiURL()).newBuilder()
 
                                               .addPathSegments("users")
                                               .addPathSegment(id)
-                                              .addPathSegments("leaderboards")
-                                              .addPathSegment(key);if (request.getRun().isPresent()) {
-                                                QueryStringMapper.addQueryParameter(httpUrl, "run", request.getRun().get(), false);
-                                              }
-                                              if (request.getNumEvents().isPresent()) {
-                                                QueryStringMapper.addQueryParameter(httpUrl, "numEvents", request.getNumEvents().get(), false);
-                                              }
+                                              .addPathSegments("points")
+                                              .addPathSegment(key)
+                                              .addPathSegments("event-summary");QueryStringMapper.addQueryParameter(httpUrl, "aggregation", request.getAggregation(), false);
+                                              QueryStringMapper.addQueryParameter(httpUrl, "startDate", request.getStartDate(), false);
+                                              QueryStringMapper.addQueryParameter(httpUrl, "endDate", request.getEndDate(), false);
                                               if (requestOptions != null) {
                                                 requestOptions.getQueryParameters().forEach((_key, _value) -> {
                                                   httpUrl.addQueryParameter(_key, _value);
@@ -1922,14 +1922,14 @@ public class AsyncRawUsersClient {
                                               if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
                                                 okhttpRequest = okhttpRequest.newBuilder().tag(RetryInterceptor.MaxRetriesOverride.class, new RetryInterceptor.MaxRetriesOverride(requestOptions.getMaxRetries().get())).build();
                                               }
-                                              CompletableFuture<TrophyApiHttpResponse<UserLeaderboardResponseWithHistory>> future = new CompletableFuture<>();
+                                              CompletableFuture<TrophyApiHttpResponse<List<UsersPointsEventSummaryResponseItem>>> future = new CompletableFuture<>();
                                               client.newCall(okhttpRequest).enqueue(new Callback() {
                                                 @Override
                                                 public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                                                   try (ResponseBody responseBody = response.body()) {
                                                     String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                                                     if (response.isSuccessful()) {
-                                                      future.complete(new TrophyApiHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, UserLeaderboardResponseWithHistory.class), response));
+                                                      future.complete(new TrophyApiHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, new TypeReference<List<UsersPointsEventSummaryResponseItem>>() {}), response));
                                                       return;
                                                     }
                                                     try {
@@ -1965,41 +1965,48 @@ public class AsyncRawUsersClient {
                                             }
 
                                             /**
-                                             * Get a user's year-in-review wrapped data.
+                                             * Get a user's rank, value, and daily ranking history for a specific leaderboard.
                                              */
-                                            public CompletableFuture<TrophyApiHttpResponse<WrappedResponse>> wrapped(
-                                                String id) {
-                                              return wrapped(id,UsersWrappedRequest.builder().build());
+                                            public CompletableFuture<TrophyApiHttpResponse<UserLeaderboardResponseWithHistory>> leaderboard(
+                                                String id, String key) {
+                                              return leaderboard(id,key,UsersLeaderboardRequest.builder().build());
                                             }
 
                                             /**
-                                             * Get a user's year-in-review wrapped data.
+                                             * Get a user's rank, value, and daily ranking history for a specific leaderboard.
                                              */
-                                            public CompletableFuture<TrophyApiHttpResponse<WrappedResponse>> wrapped(
-                                                String id, RequestOptions requestOptions) {
-                                              return wrapped(id,UsersWrappedRequest.builder().build(),requestOptions);
+                                            public CompletableFuture<TrophyApiHttpResponse<UserLeaderboardResponseWithHistory>> leaderboard(
+                                                String id, String key,
+                                                RequestOptions requestOptions) {
+                                              return leaderboard(id,key,UsersLeaderboardRequest.builder().build(),requestOptions);
                                             }
 
                                             /**
-                                             * Get a user's year-in-review wrapped data.
+                                             * Get a user's rank, value, and daily ranking history for a specific leaderboard.
                                              */
-                                            public CompletableFuture<TrophyApiHttpResponse<WrappedResponse>> wrapped(
-                                                String id, UsersWrappedRequest request) {
-                                              return wrapped(id,request,null);
+                                            public CompletableFuture<TrophyApiHttpResponse<UserLeaderboardResponseWithHistory>> leaderboard(
+                                                String id, String key,
+                                                UsersLeaderboardRequest request) {
+                                              return leaderboard(id,key,request,null);
                                             }
 
                                             /**
-                                             * Get a user's year-in-review wrapped data.
+                                             * Get a user's rank, value, and daily ranking history for a specific leaderboard.
                                              */
-                                            public CompletableFuture<TrophyApiHttpResponse<WrappedResponse>> wrapped(
-                                                String id, UsersWrappedRequest request,
+                                            public CompletableFuture<TrophyApiHttpResponse<UserLeaderboardResponseWithHistory>> leaderboard(
+                                                String id, String key,
+                                                UsersLeaderboardRequest request,
                                                 RequestOptions requestOptions) {
                                               HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getApiURL()).newBuilder()
 
                                                 .addPathSegments("users")
                                                 .addPathSegment(id)
-                                                .addPathSegments("wrapped");if (request.getYear().isPresent()) {
-                                                  QueryStringMapper.addQueryParameter(httpUrl, "year", request.getYear().get(), false);
+                                                .addPathSegments("leaderboards")
+                                                .addPathSegment(key);if (request.getRun().isPresent()) {
+                                                  QueryStringMapper.addQueryParameter(httpUrl, "run", request.getRun().get(), false);
+                                                }
+                                                if (request.getNumEvents().isPresent()) {
+                                                  QueryStringMapper.addQueryParameter(httpUrl, "numEvents", request.getNumEvents().get(), false);
                                                 }
                                                 if (requestOptions != null) {
                                                   requestOptions.getQueryParameters().forEach((_key, _value) -> {
@@ -2019,14 +2026,14 @@ public class AsyncRawUsersClient {
                                                 if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
                                                   okhttpRequest = okhttpRequest.newBuilder().tag(RetryInterceptor.MaxRetriesOverride.class, new RetryInterceptor.MaxRetriesOverride(requestOptions.getMaxRetries().get())).build();
                                                 }
-                                                CompletableFuture<TrophyApiHttpResponse<WrappedResponse>> future = new CompletableFuture<>();
+                                                CompletableFuture<TrophyApiHttpResponse<UserLeaderboardResponseWithHistory>> future = new CompletableFuture<>();
                                                 client.newCall(okhttpRequest).enqueue(new Callback() {
                                                   @Override
                                                   public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                                                     try (ResponseBody responseBody = response.body()) {
                                                       String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                                                       if (response.isSuccessful()) {
-                                                        future.complete(new TrophyApiHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, WrappedResponse.class), response));
+                                                        future.complete(new TrophyApiHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, UserLeaderboardResponseWithHistory.class), response));
                                                         return;
                                                       }
                                                       try {
@@ -2060,4 +2067,101 @@ public class AsyncRawUsersClient {
                                                 });
                                                 return future;
                                               }
-                                            }
+
+                                              /**
+                                               * Get a user's year-in-review wrapped data.
+                                               */
+                                              public CompletableFuture<TrophyApiHttpResponse<WrappedResponse>> wrapped(
+                                                  String id) {
+                                                return wrapped(id,UsersWrappedRequest.builder().build());
+                                              }
+
+                                              /**
+                                               * Get a user's year-in-review wrapped data.
+                                               */
+                                              public CompletableFuture<TrophyApiHttpResponse<WrappedResponse>> wrapped(
+                                                  String id, RequestOptions requestOptions) {
+                                                return wrapped(id,UsersWrappedRequest.builder().build(),requestOptions);
+                                              }
+
+                                              /**
+                                               * Get a user's year-in-review wrapped data.
+                                               */
+                                              public CompletableFuture<TrophyApiHttpResponse<WrappedResponse>> wrapped(
+                                                  String id, UsersWrappedRequest request) {
+                                                return wrapped(id,request,null);
+                                              }
+
+                                              /**
+                                               * Get a user's year-in-review wrapped data.
+                                               */
+                                              public CompletableFuture<TrophyApiHttpResponse<WrappedResponse>> wrapped(
+                                                  String id, UsersWrappedRequest request,
+                                                  RequestOptions requestOptions) {
+                                                HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getApiURL()).newBuilder()
+
+                                                  .addPathSegments("users")
+                                                  .addPathSegment(id)
+                                                  .addPathSegments("wrapped");if (request.getYear().isPresent()) {
+                                                    QueryStringMapper.addQueryParameter(httpUrl, "year", request.getYear().get(), false);
+                                                  }
+                                                  if (requestOptions != null) {
+                                                    requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                                                      httpUrl.addQueryParameter(_key, _value);
+                                                    } );
+                                                  }
+                                                  Request.Builder _requestBuilder = new Request.Builder()
+                                                    .url(httpUrl.build())
+                                                    .method("GET", null)
+                                                    .headers(Headers.of(clientOptions.headers(requestOptions)))
+                                                    .addHeader("Accept", "application/json");
+                                                  Request okhttpRequest = _requestBuilder.build();
+                                                  OkHttpClient client = clientOptions.httpClient();
+                                                  if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+                                                    client = clientOptions.httpClientWithTimeout(requestOptions);
+                                                  }
+                                                  if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+                                                    okhttpRequest = okhttpRequest.newBuilder().tag(RetryInterceptor.MaxRetriesOverride.class, new RetryInterceptor.MaxRetriesOverride(requestOptions.getMaxRetries().get())).build();
+                                                  }
+                                                  CompletableFuture<TrophyApiHttpResponse<WrappedResponse>> future = new CompletableFuture<>();
+                                                  client.newCall(okhttpRequest).enqueue(new Callback() {
+                                                    @Override
+                                                    public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                                                      try (ResponseBody responseBody = response.body()) {
+                                                        String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                                                        if (response.isSuccessful()) {
+                                                          future.complete(new TrophyApiHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, WrappedResponse.class), response));
+                                                          return;
+                                                        }
+                                                        try {
+                                                          switch (response.code()) {
+                                                            case 401:future.completeExceptionally(new UnauthorizedError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                                                            return;
+                                                            case 403:future.completeExceptionally(new ForbiddenError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                                                            return;
+                                                            case 404:future.completeExceptionally(new NotFoundError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                                                            return;
+                                                            case 422:future.completeExceptionally(new UnprocessableEntityError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                                                            return;
+                                                          }
+                                                        }
+                                                        catch (JsonProcessingException ignored) {
+                                                          // unable to map error response, throwing generic error
+                                                        }
+                                                        Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                                                        future.completeExceptionally(new TrophyApiApiException("Error with status code " + response.code(), response.code(), errorBody, response));
+                                                        return;
+                                                      }
+                                                      catch (IOException e) {
+                                                        future.completeExceptionally(new TrophyApiException("Network error executing HTTP request", e));
+                                                      }
+                                                    }
+
+                                                    @Override
+                                                    public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                                                      future.completeExceptionally(new TrophyApiException("Network error executing HTTP request", e));
+                                                    }
+                                                  });
+                                                  return future;
+                                                }
+                                              }

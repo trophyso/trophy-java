@@ -14,10 +14,12 @@ import so.trophy.resources.admin.attributes.AsyncAttributesClient;
 import so.trophy.resources.admin.environments.AsyncEnvironmentsClient;
 import so.trophy.resources.admin.leaderboards.AsyncLeaderboardsClient;
 import so.trophy.resources.admin.metrics.AsyncMetricsClient;
+import so.trophy.resources.admin.plans.AsyncPlansClient;
 import so.trophy.resources.admin.points.AsyncPointsClient;
 import so.trophy.resources.admin.rewards.AsyncRewardsClient;
 import so.trophy.resources.admin.settings.AsyncSettingsClient;
 import so.trophy.resources.admin.streaks.AsyncStreaksClient;
+import so.trophy.resources.admin.subscriptions.AsyncSubscriptionsClient;
 import so.trophy.resources.admin.tenants.AsyncTenantsClient;
 
 public class AsyncAdminClient {
@@ -30,6 +32,10 @@ public class AsyncAdminClient {
   protected final Supplier<AsyncRewardsClient> rewardsClient;
 
   protected final Supplier<AsyncMetricsClient> metricsClient;
+
+  protected final Supplier<AsyncPlansClient> plansClient;
+
+  protected final Supplier<AsyncSubscriptionsClient> subscriptionsClient;
 
   protected final Supplier<AsyncLeaderboardsClient> leaderboardsClient;
 
@@ -51,6 +57,8 @@ public class AsyncAdminClient {
     this.achievementsClient = Suppliers.memoize(() -> new AsyncAchievementsClient(clientOptions));
     this.rewardsClient = Suppliers.memoize(() -> new AsyncRewardsClient(clientOptions));
     this.metricsClient = Suppliers.memoize(() -> new AsyncMetricsClient(clientOptions));
+    this.plansClient = Suppliers.memoize(() -> new AsyncPlansClient(clientOptions));
+    this.subscriptionsClient = Suppliers.memoize(() -> new AsyncSubscriptionsClient(clientOptions));
     this.leaderboardsClient = Suppliers.memoize(() -> new AsyncLeaderboardsClient(clientOptions));
     this.streaksClient = Suppliers.memoize(() -> new AsyncStreaksClient(clientOptions));
     this.settingsClient = Suppliers.memoize(() -> new AsyncSettingsClient(clientOptions));
@@ -74,6 +82,14 @@ public class AsyncAdminClient {
 
   public AsyncMetricsClient metrics() {
     return this.metricsClient.get();
+  }
+
+  public AsyncPlansClient plans() {
+    return this.plansClient.get();
+  }
+
+  public AsyncSubscriptionsClient subscriptions() {
+    return this.subscriptionsClient.get();
   }
 
   public AsyncLeaderboardsClient leaderboards() {

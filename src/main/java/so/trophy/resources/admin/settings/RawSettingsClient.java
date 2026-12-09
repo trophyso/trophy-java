@@ -37,14 +37,14 @@ public class RawSettingsClient {
   }
 
   /**
-   * Get branding, experimentation, and aggregation settings.
+   * Get branding, experimentation, aggregation and currency settings.
    */
   public TrophyApiHttpResponse<AdminSettings> get() {
     return get(null);
   }
 
   /**
-   * Get branding, experimentation, and aggregation settings.
+   * Get branding, experimentation, aggregation and currency settings.
    */
   public TrophyApiHttpResponse<AdminSettings> get(RequestOptions requestOptions) {
     HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getAdminURL()).newBuilder()
@@ -91,28 +91,28 @@ public class RawSettingsClient {
     }
 
     /**
-     * Update branding, experimentation, and aggregation settings.
+     * Update branding, experimentation, aggregation and currency settings.
      */
     public TrophyApiHttpResponse<AdminSettings> update() {
       return update(UpdateAdminSettingsRequest.builder().build());
     }
 
     /**
-     * Update branding, experimentation, and aggregation settings.
+     * Update branding, experimentation, aggregation and currency settings.
      */
     public TrophyApiHttpResponse<AdminSettings> update(RequestOptions requestOptions) {
       return update(UpdateAdminSettingsRequest.builder().build(),requestOptions);
     }
 
     /**
-     * Update branding, experimentation, and aggregation settings.
+     * Update branding, experimentation, aggregation and currency settings.
      */
     public TrophyApiHttpResponse<AdminSettings> update(UpdateAdminSettingsRequest request) {
       return update(request,null);
     }
 
     /**
-     * Update branding, experimentation, and aggregation settings.
+     * Update branding, experimentation, aggregation and currency settings.
      */
     public TrophyApiHttpResponse<AdminSettings> update(UpdateAdminSettingsRequest request,
         RequestOptions requestOptions) {

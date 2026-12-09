@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import so.trophy.types.AdminAggregationPeriod;
+import so.trophy.types.AdminCurrency;
 import so.trophy.types.UpdateAdminSettingsBranding;
 import so.trophy.types.UpdateAdminSettingsExperimentation;
 
@@ -35,15 +36,18 @@ public final class UpdateAdminSettingsRequest {
 
   private final Optional<AdminAggregationPeriod> aggregationPeriod;
 
+  private final Optional<AdminCurrency> currency;
+
   private final Map<String, Object> additionalProperties;
 
   private UpdateAdminSettingsRequest(Optional<UpdateAdminSettingsBranding> branding,
       Optional<UpdateAdminSettingsExperimentation> experimentation,
-      Optional<AdminAggregationPeriod> aggregationPeriod,
+      Optional<AdminAggregationPeriod> aggregationPeriod, Optional<AdminCurrency> currency,
       Map<String, Object> additionalProperties) {
     this.branding = branding;
     this.experimentation = experimentation;
     this.aggregationPeriod = aggregationPeriod;
+    this.currency = currency;
     this.additionalProperties = additionalProperties;
   }
 
@@ -62,6 +66,11 @@ public final class UpdateAdminSettingsRequest {
     return aggregationPeriod;
   }
 
+  @JsonProperty("currency")
+  public Optional<AdminCurrency> getCurrency() {
+    return currency;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -74,12 +83,12 @@ public final class UpdateAdminSettingsRequest {
   }
 
   private boolean equalTo(UpdateAdminSettingsRequest other) {
-    return branding.equals(other.branding) && experimentation.equals(other.experimentation) && aggregationPeriod.equals(other.aggregationPeriod);
+    return branding.equals(other.branding) && experimentation.equals(other.experimentation) && aggregationPeriod.equals(other.aggregationPeriod) && currency.equals(other.currency);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.branding, this.experimentation, this.aggregationPeriod);
+    return Objects.hash(this.branding, this.experimentation, this.aggregationPeriod, this.currency);
   }
 
   @java.lang.Override
@@ -101,6 +110,8 @@ public final class UpdateAdminSettingsRequest {
 
     private Optional<AdminAggregationPeriod> aggregationPeriod = Optional.empty();
 
+    private Optional<AdminCurrency> currency = Optional.empty();
+
     @JsonAnySetter
     private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -111,6 +122,7 @@ public final class UpdateAdminSettingsRequest {
       branding(other.getBranding());
       experimentation(other.getExperimentation());
       aggregationPeriod(other.getAggregationPeriod());
+      currency(other.getCurrency());
       return this;
     }
 
@@ -156,8 +168,22 @@ public final class UpdateAdminSettingsRequest {
       return this;
     }
 
+    @JsonSetter(
+        value = "currency",
+        nulls = Nulls.SKIP
+    )
+    public Builder currency(Optional<AdminCurrency> currency) {
+      this.currency = currency;
+      return this;
+    }
+
+    public Builder currency(AdminCurrency currency) {
+      this.currency = Optional.ofNullable(currency);
+      return this;
+    }
+
     public UpdateAdminSettingsRequest build() {
-      return new UpdateAdminSettingsRequest(branding, experimentation, aggregationPeriod, additionalProperties);
+      return new UpdateAdminSettingsRequest(branding, experimentation, aggregationPeriod, currency, additionalProperties);
     }
 
     public Builder additionalProperty(String key, Object value) {

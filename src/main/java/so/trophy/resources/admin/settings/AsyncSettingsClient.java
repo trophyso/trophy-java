@@ -29,42 +29,42 @@ public class AsyncSettingsClient {
   }
 
   /**
-   * Get branding, experimentation, and aggregation settings.
+   * Get branding, experimentation, aggregation and currency settings.
    */
   public CompletableFuture<AdminSettings> get() {
     return this.rawClient.get().thenApply(response -> response.body());
   }
 
   /**
-   * Get branding, experimentation, and aggregation settings.
+   * Get branding, experimentation, aggregation and currency settings.
    */
   public CompletableFuture<AdminSettings> get(RequestOptions requestOptions) {
     return this.rawClient.get(requestOptions).thenApply(response -> response.body());
   }
 
   /**
-   * Update branding, experimentation, and aggregation settings.
+   * Update branding, experimentation, aggregation and currency settings.
    */
   public CompletableFuture<AdminSettings> update() {
     return this.rawClient.update().thenApply(response -> response.body());
   }
 
   /**
-   * Update branding, experimentation, and aggregation settings.
+   * Update branding, experimentation, aggregation and currency settings.
    */
   public CompletableFuture<AdminSettings> update(RequestOptions requestOptions) {
     return this.rawClient.update(requestOptions).thenApply(response -> response.body());
   }
 
   /**
-   * Update branding, experimentation, and aggregation settings.
+   * Update branding, experimentation, aggregation and currency settings.
    */
   public CompletableFuture<AdminSettings> update(UpdateAdminSettingsRequest request) {
     return this.rawClient.update(request).thenApply(response -> response.body());
   }
 
   /**
-   * Update branding, experimentation, and aggregation settings.
+   * Update branding, experimentation, aggregation and currency settings.
    */
   public CompletableFuture<AdminSettings> update(UpdateAdminSettingsRequest request,
       RequestOptions requestOptions) {

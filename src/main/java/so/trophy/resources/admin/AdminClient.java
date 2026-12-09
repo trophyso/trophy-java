@@ -14,10 +14,12 @@ import so.trophy.resources.admin.attributes.AttributesClient;
 import so.trophy.resources.admin.environments.EnvironmentsClient;
 import so.trophy.resources.admin.leaderboards.LeaderboardsClient;
 import so.trophy.resources.admin.metrics.MetricsClient;
+import so.trophy.resources.admin.plans.PlansClient;
 import so.trophy.resources.admin.points.PointsClient;
 import so.trophy.resources.admin.rewards.RewardsClient;
 import so.trophy.resources.admin.settings.SettingsClient;
 import so.trophy.resources.admin.streaks.StreaksClient;
+import so.trophy.resources.admin.subscriptions.SubscriptionsClient;
 import so.trophy.resources.admin.tenants.TenantsClient;
 
 public class AdminClient {
@@ -30,6 +32,10 @@ public class AdminClient {
   protected final Supplier<RewardsClient> rewardsClient;
 
   protected final Supplier<MetricsClient> metricsClient;
+
+  protected final Supplier<PlansClient> plansClient;
+
+  protected final Supplier<SubscriptionsClient> subscriptionsClient;
 
   protected final Supplier<LeaderboardsClient> leaderboardsClient;
 
@@ -51,6 +57,8 @@ public class AdminClient {
     this.achievementsClient = Suppliers.memoize(() -> new AchievementsClient(clientOptions));
     this.rewardsClient = Suppliers.memoize(() -> new RewardsClient(clientOptions));
     this.metricsClient = Suppliers.memoize(() -> new MetricsClient(clientOptions));
+    this.plansClient = Suppliers.memoize(() -> new PlansClient(clientOptions));
+    this.subscriptionsClient = Suppliers.memoize(() -> new SubscriptionsClient(clientOptions));
     this.leaderboardsClient = Suppliers.memoize(() -> new LeaderboardsClient(clientOptions));
     this.streaksClient = Suppliers.memoize(() -> new StreaksClient(clientOptions));
     this.settingsClient = Suppliers.memoize(() -> new SettingsClient(clientOptions));
@@ -74,6 +82,14 @@ public class AdminClient {
 
   public MetricsClient metrics() {
     return this.metricsClient.get();
+  }
+
+  public PlansClient plans() {
+    return this.plansClient.get();
+  }
+
+  public SubscriptionsClient subscriptions() {
+    return this.subscriptionsClient.get();
   }
 
   public LeaderboardsClient leaderboards() {

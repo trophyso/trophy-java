@@ -28,42 +28,42 @@ public class SettingsClient {
   }
 
   /**
-   * Get branding, experimentation, and aggregation settings.
+   * Get branding, experimentation, aggregation and currency settings.
    */
   public AdminSettings get() {
     return this.rawClient.get().body();
   }
 
   /**
-   * Get branding, experimentation, and aggregation settings.
+   * Get branding, experimentation, aggregation and currency settings.
    */
   public AdminSettings get(RequestOptions requestOptions) {
     return this.rawClient.get(requestOptions).body();
   }
 
   /**
-   * Update branding, experimentation, and aggregation settings.
+   * Update branding, experimentation, aggregation and currency settings.
    */
   public AdminSettings update() {
     return this.rawClient.update().body();
   }
 
   /**
-   * Update branding, experimentation, and aggregation settings.
+   * Update branding, experimentation, aggregation and currency settings.
    */
   public AdminSettings update(RequestOptions requestOptions) {
     return this.rawClient.update(requestOptions).body();
   }
 
   /**
-   * Update branding, experimentation, and aggregation settings.
+   * Update branding, experimentation, aggregation and currency settings.
    */
   public AdminSettings update(UpdateAdminSettingsRequest request) {
     return this.rawClient.update(request).body();
   }
 
   /**
-   * Update branding, experimentation, and aggregation settings.
+   * Update branding, experimentation, aggregation and currency settings.
    */
   public AdminSettings update(UpdateAdminSettingsRequest request, RequestOptions requestOptions) {
     return this.rawClient.update(request, requestOptions).body();

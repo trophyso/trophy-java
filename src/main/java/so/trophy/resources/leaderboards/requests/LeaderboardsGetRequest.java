@@ -67,7 +67,7 @@ public final class LeaderboardsGetRequest {
   }
 
   /**
-   * @return Specific run date in YYYY-MM-DD format. If not provided, returns the current run.
+   * @return Specific run date in YYYY-MM-DD format, on or before today in any timezone. If not provided, returns the current run, in the timezone of the user given by userId, or in UTC without one, or the last run once the leaderboard has ended.
    */
   @JsonProperty("run")
   public Optional<String> getRun() {
@@ -183,7 +183,7 @@ public final class LeaderboardsGetRequest {
     }
 
     /**
-     * <p>Specific run date in YYYY-MM-DD format. If not provided, returns the current run.</p>
+     * <p>Specific run date in YYYY-MM-DD format, on or before today in any timezone. If not provided, returns the current run, in the timezone of the user given by userId, or in UTC without one, or the last run once the leaderboard has ended.</p>
      */
     @JsonSetter(
         value = "run",

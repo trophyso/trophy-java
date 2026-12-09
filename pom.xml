@@ -8,7 +8,7 @@
   <!-- General project information -->
   <groupId>so.trophy</groupId>
   <artifactId>trophy-java</artifactId>
-  <version>1.32.0</version>
+  <version>1.33.0</version>
   <packaging>jar</packaging>
   <name>Trophy</name>
   <description>Java client library for Trophy, the 1:1 customer engagement platform for consumer web and mobile apps</description>

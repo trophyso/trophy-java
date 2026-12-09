@@ -11,6 +11,7 @@ import java.lang.String;
 import java.lang.Void;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import so.trophy.resources.users.requests.CompleteObjectiveRequest;
 import so.trophy.resources.users.requests.CreateGoalRequest;
 import so.trophy.resources.users.requests.UpdateGoalRequest;
 import so.trophy.resources.users.requests.UpdateUserPreferencesRequest;
@@ -28,6 +29,7 @@ import so.trophy.resources.users.types.UsersPointsEventSummaryResponseItem;
 import so.trophy.types.GetUserPointsResponse;
 import so.trophy.types.GoalResponse;
 import so.trophy.types.MetricResponse;
+import so.trophy.types.ObjectiveCompletionResponse;
 import so.trophy.types.PointsBoost;
 import so.trophy.types.StreakResponse;
 import so.trophy.types.UpdatedUser;
@@ -398,6 +400,37 @@ public class AsyncUsersClient {
   public CompletableFuture<GoalResponse> updateGoal(String id, String key,
       UpdateGoalRequest request, RequestOptions requestOptions) {
     return this.rawClient.updateGoal(id, key, request, requestOptions).thenApply(response -> response.body());
+  }
+
+  /**
+   * Mark an API activation objective as completed for a user.
+   */
+  public CompletableFuture<ObjectiveCompletionResponse> completeObjective(String id, String key) {
+    return this.rawClient.completeObjective(id, key).thenApply(response -> response.body());
+  }
+
+  /**
+   * Mark an API activation objective as completed for a user.
+   */
+  public CompletableFuture<ObjectiveCompletionResponse> completeObjective(String id, String key,
+      RequestOptions requestOptions) {
+    return this.rawClient.completeObjective(id, key, requestOptions).thenApply(response -> response.body());
+  }
+
+  /**
+   * Mark an API activation objective as completed for a user.
+   */
+  public CompletableFuture<ObjectiveCompletionResponse> completeObjective(String id, String key,
+      CompleteObjectiveRequest request) {
+    return this.rawClient.completeObjective(id, key, request).thenApply(response -> response.body());
+  }
+
+  /**
+   * Mark an API activation objective as completed for a user.
+   */
+  public CompletableFuture<ObjectiveCompletionResponse> completeObjective(String id, String key,
+      CompleteObjectiveRequest request, RequestOptions requestOptions) {
+    return this.rawClient.completeObjective(id, key, request, requestOptions).thenApply(response -> response.body());
   }
 
   /**

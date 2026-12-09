@@ -42,14 +42,14 @@ public class AsyncRawSettingsClient {
   }
 
   /**
-   * Get branding, experimentation, and aggregation settings.
+   * Get branding, experimentation, aggregation and currency settings.
    */
   public CompletableFuture<TrophyApiHttpResponse<AdminSettings>> get() {
     return get(null);
   }
 
   /**
-   * Get branding, experimentation, and aggregation settings.
+   * Get branding, experimentation, aggregation and currency settings.
    */
   public CompletableFuture<TrophyApiHttpResponse<AdminSettings>> get(
       RequestOptions requestOptions) {
@@ -112,14 +112,14 @@ public class AsyncRawSettingsClient {
     }
 
     /**
-     * Update branding, experimentation, and aggregation settings.
+     * Update branding, experimentation, aggregation and currency settings.
      */
     public CompletableFuture<TrophyApiHttpResponse<AdminSettings>> update() {
       return update(UpdateAdminSettingsRequest.builder().build());
     }
 
     /**
-     * Update branding, experimentation, and aggregation settings.
+     * Update branding, experimentation, aggregation and currency settings.
      */
     public CompletableFuture<TrophyApiHttpResponse<AdminSettings>> update(
         RequestOptions requestOptions) {
@@ -127,7 +127,7 @@ public class AsyncRawSettingsClient {
     }
 
     /**
-     * Update branding, experimentation, and aggregation settings.
+     * Update branding, experimentation, aggregation and currency settings.
      */
     public CompletableFuture<TrophyApiHttpResponse<AdminSettings>> update(
         UpdateAdminSettingsRequest request) {
@@ -135,7 +135,7 @@ public class AsyncRawSettingsClient {
     }
 
     /**
-     * Update branding, experimentation, and aggregation settings.
+     * Update branding, experimentation, aggregation and currency settings.
      */
     public CompletableFuture<TrophyApiHttpResponse<AdminSettings>> update(
         UpdateAdminSettingsRequest request, RequestOptions requestOptions) {

@@ -31,14 +31,17 @@ public final class AdminSettings {
 
   private final AdminAggregationPeriod aggregationPeriod;
 
+  private final AdminCurrency currency;
+
   private final Map<String, Object> additionalProperties;
 
   private AdminSettings(AdminSettingsBranding branding,
       AdminSettingsExperimentation experimentation, AdminAggregationPeriod aggregationPeriod,
-      Map<String, Object> additionalProperties) {
+      AdminCurrency currency, Map<String, Object> additionalProperties) {
     this.branding = branding;
     this.experimentation = experimentation;
     this.aggregationPeriod = aggregationPeriod;
+    this.currency = currency;
     this.additionalProperties = additionalProperties;
   }
 
@@ -57,6 +60,11 @@ public final class AdminSettings {
     return aggregationPeriod;
   }
 
+  @JsonProperty("currency")
+  public AdminCurrency getCurrency() {
+    return currency;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -69,12 +77,12 @@ public final class AdminSettings {
   }
 
   private boolean equalTo(AdminSettings other) {
-    return branding.equals(other.branding) && experimentation.equals(other.experimentation) && aggregationPeriod.equals(other.aggregationPeriod);
+    return branding.equals(other.branding) && experimentation.equals(other.experimentation) && aggregationPeriod.equals(other.aggregationPeriod) && currency.equals(other.currency);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.branding, this.experimentation, this.aggregationPeriod);
+    return Objects.hash(this.branding, this.experimentation, this.aggregationPeriod, this.currency);
   }
 
   @java.lang.Override
@@ -97,7 +105,11 @@ public final class AdminSettings {
   }
 
   public interface AggregationPeriodStage {
-    _FinalStage aggregationPeriod(@NotNull AdminAggregationPeriod aggregationPeriod);
+    CurrencyStage aggregationPeriod(@NotNull AdminAggregationPeriod aggregationPeriod);
+  }
+
+  public interface CurrencyStage {
+    _FinalStage currency(@NotNull AdminCurrency currency);
   }
 
   public interface _FinalStage {
@@ -111,12 +123,14 @@ public final class AdminSettings {
   @JsonIgnoreProperties(
       ignoreUnknown = true
   )
-  public static final class Builder implements BrandingStage, ExperimentationStage, AggregationPeriodStage, _FinalStage {
+  public static final class Builder implements BrandingStage, ExperimentationStage, AggregationPeriodStage, CurrencyStage, _FinalStage {
     private AdminSettingsBranding branding;
 
     private AdminSettingsExperimentation experimentation;
 
     private AdminAggregationPeriod aggregationPeriod;
+
+    private AdminCurrency currency;
 
     @JsonAnySetter
     private Map<String, Object> additionalProperties = new HashMap<>();
@@ -129,6 +143,7 @@ public final class AdminSettings {
       branding(other.getBranding());
       experimentation(other.getExperimentation());
       aggregationPeriod(other.getAggregationPeriod());
+      currency(other.getCurrency());
       return this;
     }
 
@@ -149,14 +164,21 @@ public final class AdminSettings {
 
     @java.lang.Override
     @JsonSetter("aggregationPeriod")
-    public _FinalStage aggregationPeriod(@NotNull AdminAggregationPeriod aggregationPeriod) {
+    public CurrencyStage aggregationPeriod(@NotNull AdminAggregationPeriod aggregationPeriod) {
       this.aggregationPeriod = Objects.requireNonNull(aggregationPeriod, "aggregationPeriod must not be null");
       return this;
     }
 
     @java.lang.Override
+    @JsonSetter("currency")
+    public _FinalStage currency(@NotNull AdminCurrency currency) {
+      this.currency = Objects.requireNonNull(currency, "currency must not be null");
+      return this;
+    }
+
+    @java.lang.Override
     public AdminSettings build() {
-      return new AdminSettings(branding, experimentation, aggregationPeriod, additionalProperties);
+      return new AdminSettings(branding, experimentation, aggregationPeriod, currency, additionalProperties);
     }
 
     @java.lang.Override
