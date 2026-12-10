@@ -12,12 +12,14 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import so.trophy.resources.admin.metrics.requests.MetricsDeleteRequest;
 import so.trophy.resources.admin.metrics.requests.MetricsListRequest;
+import so.trophy.resources.admin.metrics.requests.SetMetricBaselinesRequest;
 import so.trophy.types.BatchEventsResponse;
 import so.trophy.types.BatchMetricEvent;
 import so.trophy.types.CreateMetricRequestItem;
 import so.trophy.types.CreateMetricsResponse;
 import so.trophy.types.CreatedMetric;
 import so.trophy.types.DeleteMetricsResponse;
+import so.trophy.types.SetMetricBaselinesResponse;
 import so.trophy.types.UpdateMetricRequestItem;
 import so.trophy.types.UpdateMetricsResponse;
 
@@ -153,5 +155,21 @@ public class AsyncMetricsClient {
   public CompletableFuture<BatchEventsResponse> batchEvents(List<BatchMetricEvent> request,
       RequestOptions requestOptions) {
     return this.rawClient.batchEvents(request, requestOptions).thenApply(response -> response.body());
+  }
+
+  /**
+   * Set historical metric totals for users from before tracking started in Trophy.
+   */
+  public CompletableFuture<SetMetricBaselinesResponse> setBaselines(
+      SetMetricBaselinesRequest request) {
+    return this.rawClient.setBaselines(request).thenApply(response -> response.body());
+  }
+
+  /**
+   * Set historical metric totals for users from before tracking started in Trophy.
+   */
+  public CompletableFuture<SetMetricBaselinesResponse> setBaselines(
+      SetMetricBaselinesRequest request, RequestOptions requestOptions) {
+    return this.rawClient.setBaselines(request, requestOptions).thenApply(response -> response.body());
   }
 }

@@ -34,6 +34,8 @@ public final class AdminIssue {
 
   private final Optional<String> boostId;
 
+  private final Optional<String> metricId;
+
   private final Optional<Integer> index;
 
   private final AdminIssueSeverity severity;
@@ -43,11 +45,12 @@ public final class AdminIssue {
   private final Map<String, Object> additionalProperties;
 
   private AdminIssue(Optional<String> id, Optional<String> userId, Optional<String> boostId,
-      Optional<Integer> index, AdminIssueSeverity severity, String message,
-      Map<String, Object> additionalProperties) {
+      Optional<String> metricId, Optional<Integer> index, AdminIssueSeverity severity,
+      String message, Map<String, Object> additionalProperties) {
     this.id = id;
     this.userId = userId;
     this.boostId = boostId;
+    this.metricId = metricId;
     this.index = index;
     this.severity = severity;
     this.message = message;
@@ -76,6 +79,14 @@ public final class AdminIssue {
   @JsonProperty("boostId")
   public Optional<String> getBoostId() {
     return boostId;
+  }
+
+  /**
+   * @return The ID of the metric the issue relates to, when applicable.
+   */
+  @JsonProperty("metricId")
+  public Optional<String> getMetricId() {
+    return metricId;
   }
 
   /**
@@ -114,12 +125,12 @@ public final class AdminIssue {
   }
 
   private boolean equalTo(AdminIssue other) {
-    return id.equals(other.id) && userId.equals(other.userId) && boostId.equals(other.boostId) && index.equals(other.index) && severity.equals(other.severity) && message.equals(other.message);
+    return id.equals(other.id) && userId.equals(other.userId) && boostId.equals(other.boostId) && metricId.equals(other.metricId) && index.equals(other.index) && severity.equals(other.severity) && message.equals(other.message);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.id, this.userId, this.boostId, this.index, this.severity, this.message);
+    return Objects.hash(this.id, this.userId, this.boostId, this.metricId, this.index, this.severity, this.message);
   }
 
   @java.lang.Override
@@ -176,6 +187,13 @@ public final class AdminIssue {
     _FinalStage boostId(String boostId);
 
     /**
+     * <p>The ID of the metric the issue relates to, when applicable.</p>
+     */
+    _FinalStage metricId(Optional<String> metricId);
+
+    _FinalStage metricId(String metricId);
+
+    /**
      * <p>The zero-based index of the item the issue relates to, when no resource ID exists yet.</p>
      */
     _FinalStage index(Optional<Integer> index);
@@ -192,6 +210,8 @@ public final class AdminIssue {
     private String message;
 
     private Optional<Integer> index = Optional.empty();
+
+    private Optional<String> metricId = Optional.empty();
 
     private Optional<String> boostId = Optional.empty();
 
@@ -210,6 +230,7 @@ public final class AdminIssue {
       id(other.getId());
       userId(other.getUserId());
       boostId(other.getBoostId());
+      metricId(other.getMetricId());
       index(other.getIndex());
       severity(other.getSeverity());
       message(other.getMessage());
@@ -258,6 +279,29 @@ public final class AdminIssue {
     )
     public _FinalStage index(Optional<Integer> index) {
       this.index = index;
+      return this;
+    }
+
+    /**
+     * <p>The ID of the metric the issue relates to, when applicable.</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage metricId(String metricId) {
+      this.metricId = Optional.ofNullable(metricId);
+      return this;
+    }
+
+    /**
+     * <p>The ID of the metric the issue relates to, when applicable.</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "metricId",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage metricId(Optional<String> metricId) {
+      this.metricId = metricId;
       return this;
     }
 
@@ -332,7 +376,7 @@ public final class AdminIssue {
 
     @java.lang.Override
     public AdminIssue build() {
-      return new AdminIssue(id, userId, boostId, index, severity, message, additionalProperties);
+      return new AdminIssue(id, userId, boostId, metricId, index, severity, message, additionalProperties);
     }
 
     @java.lang.Override

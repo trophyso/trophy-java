@@ -11,12 +11,14 @@ import java.lang.String;
 import java.util.List;
 import so.trophy.resources.admin.metrics.requests.MetricsDeleteRequest;
 import so.trophy.resources.admin.metrics.requests.MetricsListRequest;
+import so.trophy.resources.admin.metrics.requests.SetMetricBaselinesRequest;
 import so.trophy.types.BatchEventsResponse;
 import so.trophy.types.BatchMetricEvent;
 import so.trophy.types.CreateMetricRequestItem;
 import so.trophy.types.CreateMetricsResponse;
 import so.trophy.types.CreatedMetric;
 import so.trophy.types.DeleteMetricsResponse;
+import so.trophy.types.SetMetricBaselinesResponse;
 import so.trophy.types.UpdateMetricRequestItem;
 import so.trophy.types.UpdateMetricsResponse;
 
@@ -150,5 +152,20 @@ public class MetricsClient {
   public BatchEventsResponse batchEvents(List<BatchMetricEvent> request,
       RequestOptions requestOptions) {
     return this.rawClient.batchEvents(request, requestOptions).body();
+  }
+
+  /**
+   * Set historical metric totals for users from before tracking started in Trophy.
+   */
+  public SetMetricBaselinesResponse setBaselines(SetMetricBaselinesRequest request) {
+    return this.rawClient.setBaselines(request).body();
+  }
+
+  /**
+   * Set historical metric totals for users from before tracking started in Trophy.
+   */
+  public SetMetricBaselinesResponse setBaselines(SetMetricBaselinesRequest request,
+      RequestOptions requestOptions) {
+    return this.rawClient.setBaselines(request, requestOptions).body();
   }
 }

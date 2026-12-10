@@ -38,12 +38,14 @@ import okhttp3.ResponseBody;
 import org.jetbrains.annotations.NotNull;
 import so.trophy.resources.admin.metrics.requests.MetricsDeleteRequest;
 import so.trophy.resources.admin.metrics.requests.MetricsListRequest;
+import so.trophy.resources.admin.metrics.requests.SetMetricBaselinesRequest;
 import so.trophy.types.BatchEventsResponse;
 import so.trophy.types.BatchMetricEvent;
 import so.trophy.types.CreateMetricRequestItem;
 import so.trophy.types.CreateMetricsResponse;
 import so.trophy.types.CreatedMetric;
 import so.trophy.types.DeleteMetricsResponse;
+import so.trophy.types.SetMetricBaselinesResponse;
 import so.trophy.types.UpdateMetricRequestItem;
 import so.trophy.types.UpdateMetricsResponse;
 
@@ -548,4 +550,83 @@ public class AsyncRawMetricsClient {
                 });
                 return future;
               }
-            }
+
+              /**
+               * Set historical metric totals for users from before tracking started in Trophy.
+               */
+              public CompletableFuture<TrophyApiHttpResponse<SetMetricBaselinesResponse>> setBaselines(
+                  SetMetricBaselinesRequest request) {
+                return setBaselines(request,null);
+              }
+
+              /**
+               * Set historical metric totals for users from before tracking started in Trophy.
+               */
+              public CompletableFuture<TrophyApiHttpResponse<SetMetricBaselinesResponse>> setBaselines(
+                  SetMetricBaselinesRequest request, RequestOptions requestOptions) {
+                HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getAdminURL()).newBuilder()
+
+                  .addPathSegments("metrics/baselines");if (requestOptions != null) {
+                    requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                      httpUrl.addQueryParameter(_key, _value);
+                    } );
+                  }
+                  RequestBody body;
+                  try {
+                    body = RequestBody.create(ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+                  }
+                  catch(JsonProcessingException e) {
+                    throw new TrophyApiException("Failed to serialize request", e);
+                  }
+                  Request okhttpRequest = new Request.Builder()
+                    .url(httpUrl.build())
+                    .method("POST", body)
+                    .headers(Headers.of(clientOptions.headers(requestOptions)))
+                    .addHeader("Content-Type", "application/json")
+                    .addHeader("Accept", "application/json")
+                    .build();
+                  OkHttpClient client = clientOptions.httpClient();
+                  if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+                    client = clientOptions.httpClientWithTimeout(requestOptions);
+                  }
+                  if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+                    okhttpRequest = okhttpRequest.newBuilder().tag(RetryInterceptor.MaxRetriesOverride.class, new RetryInterceptor.MaxRetriesOverride(requestOptions.getMaxRetries().get())).build();
+                  }
+                  CompletableFuture<TrophyApiHttpResponse<SetMetricBaselinesResponse>> future = new CompletableFuture<>();
+                  client.newCall(okhttpRequest).enqueue(new Callback() {
+                    @Override
+                    public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                      try (ResponseBody responseBody = response.body()) {
+                        String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                        if (response.isSuccessful()) {
+                          future.complete(new TrophyApiHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, SetMetricBaselinesResponse.class), response));
+                          return;
+                        }
+                        try {
+                          switch (response.code()) {
+                            case 401:future.completeExceptionally(new UnauthorizedError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                            return;
+                            case 422:future.completeExceptionally(new UnprocessableEntityError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                            return;
+                          }
+                        }
+                        catch (JsonProcessingException ignored) {
+                          // unable to map error response, throwing generic error
+                        }
+                        Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                        future.completeExceptionally(new TrophyApiApiException("Error with status code " + response.code(), response.code(), errorBody, response));
+                        return;
+                      }
+                      catch (IOException e) {
+                        future.completeExceptionally(new TrophyApiException("Network error executing HTTP request", e));
+                      }
+                    }
+
+                    @Override
+                    public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                      future.completeExceptionally(new TrophyApiException("Network error executing HTTP request", e));
+                    }
+                  });
+                  return future;
+                }
+              }
