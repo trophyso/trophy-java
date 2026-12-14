@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
@@ -32,6 +33,8 @@ public final class MetricBaseline {
 
   private final String metricId;
 
+  private final Optional<MetricBaselineEventAttribute> eventAttribute;
+
   private final double value;
 
   private final double total;
@@ -40,10 +43,12 @@ public final class MetricBaseline {
 
   private final Map<String, Object> additionalProperties;
 
-  private MetricBaseline(String userId, String metricId, double value, double total,
+  private MetricBaseline(String userId, String metricId,
+      Optional<MetricBaselineEventAttribute> eventAttribute, double value, double total,
       List<String> completedAchievementIds, Map<String, Object> additionalProperties) {
     this.userId = userId;
     this.metricId = metricId;
+    this.eventAttribute = eventAttribute;
     this.value = value;
     this.total = total;
     this.completedAchievementIds = completedAchievementIds;
@@ -67,7 +72,15 @@ public final class MetricBaseline {
   }
 
   /**
-   * @return The baseline value set for this metric.
+   * @return The event attribute value the baseline is for, or null for the metric's baseline.
+   */
+  @JsonProperty("eventAttribute")
+  public Optional<MetricBaselineEventAttribute> getEventAttribute() {
+    return eventAttribute;
+  }
+
+  /**
+   * @return The baseline value set.
    */
   @JsonProperty("value")
   public double getValue() {
@@ -75,7 +88,7 @@ public final class MetricBaseline {
   }
 
   /**
-   * @return The user's lifetime total for this metric, including the baseline.
+   * @return The user's lifetime total for this metric, or for the event attribute value, including the baseline.
    */
   @JsonProperty("total")
   public double getTotal() {
@@ -102,12 +115,12 @@ public final class MetricBaseline {
   }
 
   private boolean equalTo(MetricBaseline other) {
-    return userId.equals(other.userId) && metricId.equals(other.metricId) && value == other.value && total == other.total && completedAchievementIds.equals(other.completedAchievementIds);
+    return userId.equals(other.userId) && metricId.equals(other.metricId) && eventAttribute.equals(other.eventAttribute) && value == other.value && total == other.total && completedAchievementIds.equals(other.completedAchievementIds);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.userId, this.metricId, this.value, this.total, this.completedAchievementIds);
+    return Objects.hash(this.userId, this.metricId, this.eventAttribute, this.value, this.total, this.completedAchievementIds);
   }
 
   @java.lang.Override
@@ -137,14 +150,14 @@ public final class MetricBaseline {
 
   public interface ValueStage {
     /**
-     * <p>The baseline value set for this metric.</p>
+     * <p>The baseline value set.</p>
      */
     TotalStage value(double value);
   }
 
   public interface TotalStage {
     /**
-     * <p>The user's lifetime total for this metric, including the baseline.</p>
+     * <p>The user's lifetime total for this metric, or for the event attribute value, including the baseline.</p>
      */
     _FinalStage total(double total);
   }
@@ -155,6 +168,13 @@ public final class MetricBaseline {
     _FinalStage additionalProperty(String key, Object value);
 
     _FinalStage additionalProperties(Map<String, Object> additionalProperties);
+
+    /**
+     * <p>The event attribute value the baseline is for, or null for the metric's baseline.</p>
+     */
+    _FinalStage eventAttribute(Optional<MetricBaselineEventAttribute> eventAttribute);
+
+    _FinalStage eventAttribute(MetricBaselineEventAttribute eventAttribute);
 
     /**
      * <p>IDs of achievements completed by setting this baseline.</p>
@@ -180,6 +200,8 @@ public final class MetricBaseline {
 
     private List<String> completedAchievementIds = new ArrayList<>();
 
+    private Optional<MetricBaselineEventAttribute> eventAttribute = Optional.empty();
+
     @JsonAnySetter
     private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -190,6 +212,7 @@ public final class MetricBaseline {
     public Builder from(MetricBaseline other) {
       userId(other.getUserId());
       metricId(other.getMetricId());
+      eventAttribute(other.getEventAttribute());
       value(other.getValue());
       total(other.getTotal());
       completedAchievementIds(other.getCompletedAchievementIds());
@@ -219,7 +242,7 @@ public final class MetricBaseline {
     }
 
     /**
-     * <p>The baseline value set for this metric.</p>
+     * <p>The baseline value set.</p>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override
@@ -230,7 +253,7 @@ public final class MetricBaseline {
     }
 
     /**
-     * <p>The user's lifetime total for this metric, including the baseline.</p>
+     * <p>The user's lifetime total for this metric, or for the event attribute value, including the baseline.</p>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override
@@ -278,9 +301,32 @@ public final class MetricBaseline {
       return this;
     }
 
+    /**
+     * <p>The event attribute value the baseline is for, or null for the metric's baseline.</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage eventAttribute(MetricBaselineEventAttribute eventAttribute) {
+      this.eventAttribute = Optional.ofNullable(eventAttribute);
+      return this;
+    }
+
+    /**
+     * <p>The event attribute value the baseline is for, or null for the metric's baseline.</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "eventAttribute",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage eventAttribute(Optional<MetricBaselineEventAttribute> eventAttribute) {
+      this.eventAttribute = eventAttribute;
+      return this;
+    }
+
     @java.lang.Override
     public MetricBaseline build() {
-      return new MetricBaseline(userId, metricId, value, total, completedAchievementIds, additionalProperties);
+      return new MetricBaseline(userId, metricId, eventAttribute, value, total, completedAchievementIds, additionalProperties);
     }
 
     @java.lang.Override

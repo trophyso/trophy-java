@@ -11,6 +11,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import so.trophy.core.ObjectMappers;
 import java.lang.Object;
@@ -18,8 +19,10 @@ import java.lang.String;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 import so.trophy.types.AdminUpsertedUser;
+import so.trophy.types.MetricBaselineEventAttribute;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(
@@ -30,14 +33,18 @@ public final class SetMetricBaselinesRequestBaselinesItem {
 
   private final String metricId;
 
+  private final Optional<MetricBaselineEventAttribute> eventAttribute;
+
   private final double value;
 
   private final Map<String, Object> additionalProperties;
 
   private SetMetricBaselinesRequestBaselinesItem(AdminUpsertedUser user, String metricId,
-      double value, Map<String, Object> additionalProperties) {
+      Optional<MetricBaselineEventAttribute> eventAttribute, double value,
+      Map<String, Object> additionalProperties) {
     this.user = user;
     this.metricId = metricId;
+    this.eventAttribute = eventAttribute;
     this.value = value;
     this.additionalProperties = additionalProperties;
   }
@@ -59,7 +66,15 @@ public final class SetMetricBaselinesRequestBaselinesItem {
   }
 
   /**
-   * @return The user's pre-Trophy total for this metric. Replaces any existing baseline.
+   * @return An event attribute value. The baseline is then the user's pre-Trophy total for events with that value, and counts toward achievements filtered on it. Without it, the baseline is the user's total for the metric. Set both to count toward both.
+   */
+  @JsonProperty("eventAttribute")
+  public Optional<MetricBaselineEventAttribute> getEventAttribute() {
+    return eventAttribute;
+  }
+
+  /**
+   * @return The user's pre-Trophy total for this metric, or for the event attribute value. Replaces any existing baseline for the same metric and event attribute value.
    */
   @JsonProperty("value")
   public double getValue() {
@@ -78,12 +93,12 @@ public final class SetMetricBaselinesRequestBaselinesItem {
   }
 
   private boolean equalTo(SetMetricBaselinesRequestBaselinesItem other) {
-    return user.equals(other.user) && metricId.equals(other.metricId) && value == other.value;
+    return user.equals(other.user) && metricId.equals(other.metricId) && eventAttribute.equals(other.eventAttribute) && value == other.value;
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.user, this.metricId, this.value);
+    return Objects.hash(this.user, this.metricId, this.eventAttribute, this.value);
   }
 
   @java.lang.Override
@@ -113,7 +128,7 @@ public final class SetMetricBaselinesRequestBaselinesItem {
 
   public interface ValueStage {
     /**
-     * <p>The user's pre-Trophy total for this metric. Replaces any existing baseline.</p>
+     * <p>The user's pre-Trophy total for this metric, or for the event attribute value. Replaces any existing baseline for the same metric and event attribute value.</p>
      */
     _FinalStage value(double value);
   }
@@ -124,6 +139,13 @@ public final class SetMetricBaselinesRequestBaselinesItem {
     _FinalStage additionalProperty(String key, Object value);
 
     _FinalStage additionalProperties(Map<String, Object> additionalProperties);
+
+    /**
+     * <p>An event attribute value. The baseline is then the user's pre-Trophy total for events with that value, and counts toward achievements filtered on it. Without it, the baseline is the user's total for the metric. Set both to count toward both.</p>
+     */
+    _FinalStage eventAttribute(Optional<MetricBaselineEventAttribute> eventAttribute);
+
+    _FinalStage eventAttribute(MetricBaselineEventAttribute eventAttribute);
   }
 
   @JsonIgnoreProperties(
@@ -136,6 +158,8 @@ public final class SetMetricBaselinesRequestBaselinesItem {
 
     private double value;
 
+    private Optional<MetricBaselineEventAttribute> eventAttribute = Optional.empty();
+
     @JsonAnySetter
     private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -146,6 +170,7 @@ public final class SetMetricBaselinesRequestBaselinesItem {
     public Builder from(SetMetricBaselinesRequestBaselinesItem other) {
       user(other.getUser());
       metricId(other.getMetricId());
+      eventAttribute(other.getEventAttribute());
       value(other.getValue());
       return this;
     }
@@ -173,7 +198,7 @@ public final class SetMetricBaselinesRequestBaselinesItem {
     }
 
     /**
-     * <p>The user's pre-Trophy total for this metric. Replaces any existing baseline.</p>
+     * <p>The user's pre-Trophy total for this metric, or for the event attribute value. Replaces any existing baseline for the same metric and event attribute value.</p>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override
@@ -183,9 +208,32 @@ public final class SetMetricBaselinesRequestBaselinesItem {
       return this;
     }
 
+    /**
+     * <p>An event attribute value. The baseline is then the user's pre-Trophy total for events with that value, and counts toward achievements filtered on it. Without it, the baseline is the user's total for the metric. Set both to count toward both.</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage eventAttribute(MetricBaselineEventAttribute eventAttribute) {
+      this.eventAttribute = Optional.ofNullable(eventAttribute);
+      return this;
+    }
+
+    /**
+     * <p>An event attribute value. The baseline is then the user's pre-Trophy total for events with that value, and counts toward achievements filtered on it. Without it, the baseline is the user's total for the metric. Set both to count toward both.</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "eventAttribute",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage eventAttribute(Optional<MetricBaselineEventAttribute> eventAttribute) {
+      this.eventAttribute = eventAttribute;
+      return this;
+    }
+
     @java.lang.Override
     public SetMetricBaselinesRequestBaselinesItem build() {
-      return new SetMetricBaselinesRequestBaselinesItem(user, metricId, value, additionalProperties);
+      return new SetMetricBaselinesRequestBaselinesItem(user, metricId, eventAttribute, value, additionalProperties);
     }
 
     @java.lang.Override

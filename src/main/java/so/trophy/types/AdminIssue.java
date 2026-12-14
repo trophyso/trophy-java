@@ -36,6 +36,8 @@ public final class AdminIssue {
 
   private final Optional<String> metricId;
 
+  private final Optional<MetricBaselineEventAttribute> eventAttribute;
+
   private final Optional<Integer> index;
 
   private final AdminIssueSeverity severity;
@@ -45,12 +47,14 @@ public final class AdminIssue {
   private final Map<String, Object> additionalProperties;
 
   private AdminIssue(Optional<String> id, Optional<String> userId, Optional<String> boostId,
-      Optional<String> metricId, Optional<Integer> index, AdminIssueSeverity severity,
-      String message, Map<String, Object> additionalProperties) {
+      Optional<String> metricId, Optional<MetricBaselineEventAttribute> eventAttribute,
+      Optional<Integer> index, AdminIssueSeverity severity, String message,
+      Map<String, Object> additionalProperties) {
     this.id = id;
     this.userId = userId;
     this.boostId = boostId;
     this.metricId = metricId;
+    this.eventAttribute = eventAttribute;
     this.index = index;
     this.severity = severity;
     this.message = message;
@@ -90,6 +94,14 @@ public final class AdminIssue {
   }
 
   /**
+   * @return The event attribute value of the metric baseline the issue relates to, when applicable.
+   */
+  @JsonProperty("eventAttribute")
+  public Optional<MetricBaselineEventAttribute> getEventAttribute() {
+    return eventAttribute;
+  }
+
+  /**
    * @return The zero-based index of the item the issue relates to, when no resource ID exists yet.
    */
   @JsonProperty("index")
@@ -125,12 +137,12 @@ public final class AdminIssue {
   }
 
   private boolean equalTo(AdminIssue other) {
-    return id.equals(other.id) && userId.equals(other.userId) && boostId.equals(other.boostId) && metricId.equals(other.metricId) && index.equals(other.index) && severity.equals(other.severity) && message.equals(other.message);
+    return id.equals(other.id) && userId.equals(other.userId) && boostId.equals(other.boostId) && metricId.equals(other.metricId) && eventAttribute.equals(other.eventAttribute) && index.equals(other.index) && severity.equals(other.severity) && message.equals(other.message);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.id, this.userId, this.boostId, this.metricId, this.index, this.severity, this.message);
+    return Objects.hash(this.id, this.userId, this.boostId, this.metricId, this.eventAttribute, this.index, this.severity, this.message);
   }
 
   @java.lang.Override
@@ -194,6 +206,13 @@ public final class AdminIssue {
     _FinalStage metricId(String metricId);
 
     /**
+     * <p>The event attribute value of the metric baseline the issue relates to, when applicable.</p>
+     */
+    _FinalStage eventAttribute(Optional<MetricBaselineEventAttribute> eventAttribute);
+
+    _FinalStage eventAttribute(MetricBaselineEventAttribute eventAttribute);
+
+    /**
      * <p>The zero-based index of the item the issue relates to, when no resource ID exists yet.</p>
      */
     _FinalStage index(Optional<Integer> index);
@@ -210,6 +229,8 @@ public final class AdminIssue {
     private String message;
 
     private Optional<Integer> index = Optional.empty();
+
+    private Optional<MetricBaselineEventAttribute> eventAttribute = Optional.empty();
 
     private Optional<String> metricId = Optional.empty();
 
@@ -231,6 +252,7 @@ public final class AdminIssue {
       userId(other.getUserId());
       boostId(other.getBoostId());
       metricId(other.getMetricId());
+      eventAttribute(other.getEventAttribute());
       index(other.getIndex());
       severity(other.getSeverity());
       message(other.getMessage());
@@ -279,6 +301,29 @@ public final class AdminIssue {
     )
     public _FinalStage index(Optional<Integer> index) {
       this.index = index;
+      return this;
+    }
+
+    /**
+     * <p>The event attribute value of the metric baseline the issue relates to, when applicable.</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage eventAttribute(MetricBaselineEventAttribute eventAttribute) {
+      this.eventAttribute = Optional.ofNullable(eventAttribute);
+      return this;
+    }
+
+    /**
+     * <p>The event attribute value of the metric baseline the issue relates to, when applicable.</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "eventAttribute",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage eventAttribute(Optional<MetricBaselineEventAttribute> eventAttribute) {
+      this.eventAttribute = eventAttribute;
       return this;
     }
 
@@ -376,7 +421,7 @@ public final class AdminIssue {
 
     @java.lang.Override
     public AdminIssue build() {
-      return new AdminIssue(id, userId, boostId, metricId, index, severity, message, additionalProperties);
+      return new AdminIssue(id, userId, boostId, metricId, eventAttribute, index, severity, message, additionalProperties);
     }
 
     @java.lang.Override
