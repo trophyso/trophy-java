@@ -18,7 +18,9 @@ import java.lang.Double;
 import java.lang.Integer;
 import java.lang.Object;
 import java.lang.String;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -43,11 +45,13 @@ public final class AdminPlan {
 
   private final double worth;
 
+  private final List<String> entitlementIds;
+
   private final Map<String, Object> additionalProperties;
 
   private AdminPlan(String id, String key, String name, Optional<Double> price,
       Optional<AdminPlanInterval> interval, Optional<Integer> intervalCount, double worth,
-      Map<String, Object> additionalProperties) {
+      List<String> entitlementIds, Map<String, Object> additionalProperties) {
     this.id = id;
     this.key = key;
     this.name = name;
@@ -55,6 +59,7 @@ public final class AdminPlan {
     this.interval = interval;
     this.intervalCount = intervalCount;
     this.worth = worth;
+    this.entitlementIds = entitlementIds;
     this.additionalProperties = additionalProperties;
   }
 
@@ -114,6 +119,14 @@ public final class AdminPlan {
     return worth;
   }
 
+  /**
+   * @return Entitlement IDs attached to this plan.
+   */
+  @JsonProperty("entitlementIds")
+  public List<String> getEntitlementIds() {
+    return entitlementIds;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -126,12 +139,12 @@ public final class AdminPlan {
   }
 
   private boolean equalTo(AdminPlan other) {
-    return id.equals(other.id) && key.equals(other.key) && name.equals(other.name) && price.equals(other.price) && interval.equals(other.interval) && intervalCount.equals(other.intervalCount) && worth == other.worth;
+    return id.equals(other.id) && key.equals(other.key) && name.equals(other.name) && price.equals(other.price) && interval.equals(other.interval) && intervalCount.equals(other.intervalCount) && worth == other.worth && entitlementIds.equals(other.entitlementIds);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.id, this.key, this.name, this.price, this.interval, this.intervalCount, this.worth);
+    return Objects.hash(this.id, this.key, this.name, this.price, this.interval, this.intervalCount, this.worth, this.entitlementIds);
   }
 
   @java.lang.Override
@@ -200,6 +213,15 @@ public final class AdminPlan {
     _FinalStage intervalCount(Optional<Integer> intervalCount);
 
     _FinalStage intervalCount(Integer intervalCount);
+
+    /**
+     * <p>Entitlement IDs attached to this plan.</p>
+     */
+    _FinalStage entitlementIds(List<String> entitlementIds);
+
+    _FinalStage addEntitlementIds(String entitlementIds);
+
+    _FinalStage addAllEntitlementIds(List<String> entitlementIds);
   }
 
   @JsonIgnoreProperties(
@@ -213,6 +235,8 @@ public final class AdminPlan {
     private String name;
 
     private double worth;
+
+    private List<String> entitlementIds = new ArrayList<>();
 
     private Optional<Integer> intervalCount = Optional.empty();
 
@@ -235,6 +259,7 @@ public final class AdminPlan {
       interval(other.getInterval());
       intervalCount(other.getIntervalCount());
       worth(other.getWorth());
+      entitlementIds(other.getEntitlementIds());
       return this;
     }
 
@@ -279,6 +304,44 @@ public final class AdminPlan {
     @JsonSetter("worth")
     public _FinalStage worth(double worth) {
       this.worth = worth;
+      return this;
+    }
+
+    /**
+     * <p>Entitlement IDs attached to this plan.</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage addAllEntitlementIds(List<String> entitlementIds) {
+      if (entitlementIds != null) {
+        this.entitlementIds.addAll(entitlementIds);
+      }
+      return this;
+    }
+
+    /**
+     * <p>Entitlement IDs attached to this plan.</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage addEntitlementIds(String entitlementIds) {
+      this.entitlementIds.add(entitlementIds);
+      return this;
+    }
+
+    /**
+     * <p>Entitlement IDs attached to this plan.</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "entitlementIds",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage entitlementIds(List<String> entitlementIds) {
+      this.entitlementIds.clear();
+      if (entitlementIds != null) {
+        this.entitlementIds.addAll(entitlementIds);
+      }
       return this;
     }
 
@@ -353,7 +416,7 @@ public final class AdminPlan {
 
     @java.lang.Override
     public AdminPlan build() {
-      return new AdminPlan(id, key, name, price, interval, intervalCount, worth, additionalProperties);
+      return new AdminPlan(id, key, name, price, interval, intervalCount, worth, entitlementIds, additionalProperties);
     }
 
     @java.lang.Override

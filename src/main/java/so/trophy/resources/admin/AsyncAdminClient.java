@@ -11,6 +11,7 @@ import java.util.function.Supplier;
 import so.trophy.resources.admin.achievements.AsyncAchievementsClient;
 import so.trophy.resources.admin.applicationapikeys.AsyncApplicationApiKeysClient;
 import so.trophy.resources.admin.attributes.AsyncAttributesClient;
+import so.trophy.resources.admin.entitlements.AsyncEntitlementsClient;
 import so.trophy.resources.admin.environments.AsyncEnvironmentsClient;
 import so.trophy.resources.admin.leaderboards.AsyncLeaderboardsClient;
 import so.trophy.resources.admin.metrics.AsyncMetricsClient;
@@ -32,6 +33,8 @@ public class AsyncAdminClient {
   protected final Supplier<AsyncRewardsClient> rewardsClient;
 
   protected final Supplier<AsyncMetricsClient> metricsClient;
+
+  protected final Supplier<AsyncEntitlementsClient> entitlementsClient;
 
   protected final Supplier<AsyncPlansClient> plansClient;
 
@@ -57,6 +60,7 @@ public class AsyncAdminClient {
     this.achievementsClient = Suppliers.memoize(() -> new AsyncAchievementsClient(clientOptions));
     this.rewardsClient = Suppliers.memoize(() -> new AsyncRewardsClient(clientOptions));
     this.metricsClient = Suppliers.memoize(() -> new AsyncMetricsClient(clientOptions));
+    this.entitlementsClient = Suppliers.memoize(() -> new AsyncEntitlementsClient(clientOptions));
     this.plansClient = Suppliers.memoize(() -> new AsyncPlansClient(clientOptions));
     this.subscriptionsClient = Suppliers.memoize(() -> new AsyncSubscriptionsClient(clientOptions));
     this.leaderboardsClient = Suppliers.memoize(() -> new AsyncLeaderboardsClient(clientOptions));
@@ -82,6 +86,10 @@ public class AsyncAdminClient {
 
   public AsyncMetricsClient metrics() {
     return this.metricsClient.get();
+  }
+
+  public AsyncEntitlementsClient entitlements() {
+    return this.entitlementsClient.get();
   }
 
   public AsyncPlansClient plans() {

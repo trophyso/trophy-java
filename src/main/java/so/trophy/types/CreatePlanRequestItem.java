@@ -19,6 +19,7 @@ import java.lang.Integer;
 import java.lang.Object;
 import java.lang.String;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -41,17 +42,20 @@ public final class CreatePlanRequestItem {
 
   private final double worth;
 
+  private final Optional<List<String>> entitlementIds;
+
   private final Map<String, Object> additionalProperties;
 
   private CreatePlanRequestItem(String key, String name, Optional<Double> price,
       Optional<AdminPlanInterval> interval, Optional<Integer> intervalCount, double worth,
-      Map<String, Object> additionalProperties) {
+      Optional<List<String>> entitlementIds, Map<String, Object> additionalProperties) {
     this.key = key;
     this.name = name;
     this.price = price;
     this.interval = interval;
     this.intervalCount = intervalCount;
     this.worth = worth;
+    this.entitlementIds = entitlementIds;
     this.additionalProperties = additionalProperties;
   }
 
@@ -103,6 +107,14 @@ public final class CreatePlanRequestItem {
     return worth;
   }
 
+  /**
+   * @return Optional list of entitlement IDs to attach to this plan.
+   */
+  @JsonProperty("entitlementIds")
+  public Optional<List<String>> getEntitlementIds() {
+    return entitlementIds;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -115,12 +127,12 @@ public final class CreatePlanRequestItem {
   }
 
   private boolean equalTo(CreatePlanRequestItem other) {
-    return key.equals(other.key) && name.equals(other.name) && price.equals(other.price) && interval.equals(other.interval) && intervalCount.equals(other.intervalCount) && worth == other.worth;
+    return key.equals(other.key) && name.equals(other.name) && price.equals(other.price) && interval.equals(other.interval) && intervalCount.equals(other.intervalCount) && worth == other.worth && entitlementIds.equals(other.entitlementIds);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.key, this.name, this.price, this.interval, this.intervalCount, this.worth);
+    return Objects.hash(this.key, this.name, this.price, this.interval, this.intervalCount, this.worth, this.entitlementIds);
   }
 
   @java.lang.Override
@@ -182,6 +194,13 @@ public final class CreatePlanRequestItem {
     _FinalStage intervalCount(Optional<Integer> intervalCount);
 
     _FinalStage intervalCount(Integer intervalCount);
+
+    /**
+     * <p>Optional list of entitlement IDs to attach to this plan.</p>
+     */
+    _FinalStage entitlementIds(Optional<List<String>> entitlementIds);
+
+    _FinalStage entitlementIds(List<String> entitlementIds);
   }
 
   @JsonIgnoreProperties(
@@ -193,6 +212,8 @@ public final class CreatePlanRequestItem {
     private String name;
 
     private double worth;
+
+    private Optional<List<String>> entitlementIds = Optional.empty();
 
     private Optional<Integer> intervalCount = Optional.empty();
 
@@ -214,6 +235,7 @@ public final class CreatePlanRequestItem {
       interval(other.getInterval());
       intervalCount(other.getIntervalCount());
       worth(other.getWorth());
+      entitlementIds(other.getEntitlementIds());
       return this;
     }
 
@@ -247,6 +269,29 @@ public final class CreatePlanRequestItem {
     @JsonSetter("worth")
     public _FinalStage worth(double worth) {
       this.worth = worth;
+      return this;
+    }
+
+    /**
+     * <p>Optional list of entitlement IDs to attach to this plan.</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage entitlementIds(List<String> entitlementIds) {
+      this.entitlementIds = Optional.ofNullable(entitlementIds);
+      return this;
+    }
+
+    /**
+     * <p>Optional list of entitlement IDs to attach to this plan.</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "entitlementIds",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage entitlementIds(Optional<List<String>> entitlementIds) {
+      this.entitlementIds = entitlementIds;
       return this;
     }
 
@@ -321,7 +366,7 @@ public final class CreatePlanRequestItem {
 
     @java.lang.Override
     public CreatePlanRequestItem build() {
-      return new CreatePlanRequestItem(key, name, price, interval, intervalCount, worth, additionalProperties);
+      return new CreatePlanRequestItem(key, name, price, interval, intervalCount, worth, entitlementIds, additionalProperties);
     }
 
     @java.lang.Override

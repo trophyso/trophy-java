@@ -19,6 +19,7 @@ import java.lang.Integer;
 import java.lang.Object;
 import java.lang.String;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -41,17 +42,20 @@ public final class UpdatePlanRequestItem {
 
   private final Optional<Double> worth;
 
+  private final Optional<List<String>> entitlementIds;
+
   private final Map<String, Object> additionalProperties;
 
   private UpdatePlanRequestItem(String id, Optional<String> name, Optional<Double> price,
       Optional<AdminPlanInterval> interval, Optional<Integer> intervalCount, Optional<Double> worth,
-      Map<String, Object> additionalProperties) {
+      Optional<List<String>> entitlementIds, Map<String, Object> additionalProperties) {
     this.id = id;
     this.name = name;
     this.price = price;
     this.interval = interval;
     this.intervalCount = intervalCount;
     this.worth = worth;
+    this.entitlementIds = entitlementIds;
     this.additionalProperties = additionalProperties;
   }
 
@@ -103,6 +107,14 @@ public final class UpdatePlanRequestItem {
     return worth;
   }
 
+  /**
+   * @return Replaces the plan's attached entitlements with these entitlement IDs. Leave out to keep existing attachments; pass <code>[]</code> to clear them.
+   */
+  @JsonProperty("entitlementIds")
+  public Optional<List<String>> getEntitlementIds() {
+    return entitlementIds;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -115,12 +127,12 @@ public final class UpdatePlanRequestItem {
   }
 
   private boolean equalTo(UpdatePlanRequestItem other) {
-    return id.equals(other.id) && name.equals(other.name) && price.equals(other.price) && interval.equals(other.interval) && intervalCount.equals(other.intervalCount) && worth.equals(other.worth);
+    return id.equals(other.id) && name.equals(other.name) && price.equals(other.price) && interval.equals(other.interval) && intervalCount.equals(other.intervalCount) && worth.equals(other.worth) && entitlementIds.equals(other.entitlementIds);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.id, this.name, this.price, this.interval, this.intervalCount, this.worth);
+    return Objects.hash(this.id, this.name, this.price, this.interval, this.intervalCount, this.worth, this.entitlementIds);
   }
 
   @java.lang.Override
@@ -182,6 +194,13 @@ public final class UpdatePlanRequestItem {
     _FinalStage worth(Optional<Double> worth);
 
     _FinalStage worth(Double worth);
+
+    /**
+     * <p>Replaces the plan's attached entitlements with these entitlement IDs. Leave out to keep existing attachments; pass <code>[]</code> to clear them.</p>
+     */
+    _FinalStage entitlementIds(Optional<List<String>> entitlementIds);
+
+    _FinalStage entitlementIds(List<String> entitlementIds);
   }
 
   @JsonIgnoreProperties(
@@ -189,6 +208,8 @@ public final class UpdatePlanRequestItem {
   )
   public static final class Builder implements IdStage, _FinalStage {
     private String id;
+
+    private Optional<List<String>> entitlementIds = Optional.empty();
 
     private Optional<Double> worth = Optional.empty();
 
@@ -214,6 +235,7 @@ public final class UpdatePlanRequestItem {
       interval(other.getInterval());
       intervalCount(other.getIntervalCount());
       worth(other.getWorth());
+      entitlementIds(other.getEntitlementIds());
       return this;
     }
 
@@ -225,6 +247,29 @@ public final class UpdatePlanRequestItem {
     @JsonSetter("id")
     public _FinalStage id(@NotNull String id) {
       this.id = Objects.requireNonNull(id, "id must not be null");
+      return this;
+    }
+
+    /**
+     * <p>Replaces the plan's attached entitlements with these entitlement IDs. Leave out to keep existing attachments; pass <code>[]</code> to clear them.</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage entitlementIds(List<String> entitlementIds) {
+      this.entitlementIds = Optional.ofNullable(entitlementIds);
+      return this;
+    }
+
+    /**
+     * <p>Replaces the plan's attached entitlements with these entitlement IDs. Leave out to keep existing attachments; pass <code>[]</code> to clear them.</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "entitlementIds",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage entitlementIds(Optional<List<String>> entitlementIds) {
+      this.entitlementIds = entitlementIds;
       return this;
     }
 
@@ -345,7 +390,7 @@ public final class UpdatePlanRequestItem {
 
     @java.lang.Override
     public UpdatePlanRequestItem build() {
-      return new UpdatePlanRequestItem(id, name, price, interval, intervalCount, worth, additionalProperties);
+      return new UpdatePlanRequestItem(id, name, price, interval, intervalCount, worth, entitlementIds, additionalProperties);
     }
 
     @java.lang.Override
